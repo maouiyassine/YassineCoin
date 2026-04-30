@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YassineCoin - Blockchain</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #0f0f1a;
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 20px 40px;
+            border-bottom: 2px solid #00d4ff;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        header h1 { font-size: 1.8rem; color: #00d4ff; letter-spacing: 2px; }
+        header span { color: #aaa; font-size: 0.9rem; }
+
+        nav {
+            display: flex;
+            gap: 8px;
+            padding: 16px 40px;
+            background: #13131f;
+            border-bottom: 1px solid #222;
+            flex-wrap: wrap;
+        }
+
+        nav button {
+            padding: 8px 20px;
+            border: 1px solid #333;
+            background: transparent;
+            color: #aaa;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        nav button.active, nav button:hover {
+            background: #00d4ff22;
+            border-color: #00d4ff;
+            color: #00d4ff;
+        }
+
+        main { padding: 30px 40px; max-width: 1100px; }
+
+        .section { display: none; }
+        .section.active { display: block; }
+
+        h2 { color: #00d4ff; margin-bottom: 20px; font-size: 1.2rem; letter-spacing: 1px; }
+
+        .card {
+            background: #1a1a2e;
+            border: 1px solid #2a2a40;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .card:hover { border-color: #00d4ff44; }
+
+        label { display: block; margin-bottom: 6px; color: #888; font-size: 0.85rem; }
+
+        input {
+            width: 100%;
+            padding: 10px 14px;
+            background: #0f0f1a;
+            border: 1px solid #333;
+            border-radius: 6px;
+            color: #e0e0e0;
+            font-size: 0.9rem;
+            margin-bottom: 14px;
+            font-family: monospace;
+        }
+
+        input:focus { outline: none; border-color: #00d4ff; }
+
+        button.btn {
+            padding: 10px 24px;
+            background: #00d4ff;
+            border: none;
+            border-radius: 6px;
+            color: #0f0f1a;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: opacity 0.2s;
+        }
+
+        button.btn:hover { opacity: 0.85; }
+        button.btn.danger { background: #ff4466; color: white; }
+        button.btn.success { background: #00cc88; }
+        button.btn.small { padding: 6px 14px; font-size: 0.8rem; }
+        button.btn.ghost {
+            background: transparent;
+            border: 1px solid #ff446688;
+            color: #ff4466;
+            padding: 4px 10px;
+            font-size: 0.75rem;
+        }
+
+        .result-box {
+            background: #0a0a15;
+            border: 1px solid #2a2a40;
+            border-radius: 6px;
+            padding: 14px;
+            margin-top: 14px;
+            font-family: monospace;
+            font-size: 0.82rem;
+            word-break: break-all;
+            white-space: pre-wrap;
+            color: #88ffcc;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        /* BLOCS */
+        .block-card {
+            background: #1a1a2e;
+            border: 1px solid #2a2a40;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-left: 4px solid #00d4ff;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .block-card:hover { background: #1e1e35; border-color: #00d4ff; }
+        .block-card.genesis { border-left-color: #ffaa00; }
+
+        .block-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .block-index { font-size: 1.1rem; font-weight: bold; color: #00d4ff; }
+        .block-nonce { color: #888; font-size: 0.8rem; }
+
+        .hash-line { font-family: monospace; font-size: 0.78rem; color: #666; margin: 3px 0; }
+        .hash-line span { color: #00d4ff88; }
+
+        .merkle-line { font-family: monospace; font-size: 0.78rem; color: #aa88ff; margin: 3px 0; }
+
+        .tx-count {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 3px 10px;
+            background: #00d4ff22;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: #00d4ff;
+        }
+
+        .click-hint { font-size: 0.75rem; color: #444; margin-top: 6px; }
+
+        .valid-badge { padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; }
+        .valid-badge.ok { background: #00cc8822; color: #00cc88; }
+        .valid-badge.fail { background: #ff446622; color: #ff4466; }
+
+        .chain-status {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding: 12px 16px;
+            background: #1a1a2e;
+            border-radius: 8px;
+        }
+
+        .pending-tx {
+            border-left: 4px solid #ffaa00;
+            padding: 10px 14px;
+            background: #1a1a2e;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-family: monospace;
+            font-size: 0.82rem;
+        }
+
+        .info { color: #888; font-size: 0.85rem; margin-bottom: 16px; }
+
+        /* MODAL */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #000000cc;
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.open { display: flex; }
+
+        .modal {
+            background: #1a1a2e;
+            border: 1px solid #00d4ff44;
+            border-radius: 12px;
+            padding: 28px;
+            max-width: 680px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-title {
+            color: #00d4ff;
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: #aaa;
+            font-size: 1.4rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .modal-close:hover { color: #fff; }
+
+        .modal-hash {
+            font-family: monospace;
+            font-size: 0.78rem;
+            color: #666;
+            margin: 4px 0;
+            word-break: break-all;
+        }
+
+        .modal-hash span { color: #00d4ff88; display: inline-block; width: 90px; }
+        .modal-merkle { font-family: monospace; font-size: 0.78rem; color: #aa88ff; margin: 4px 0; word-break: break-all; }
+        .modal-merkle span { display: inline-block; width: 90px; }
+
+        .modal-divider { border: none; border-top: 1px solid #2a2a40; margin: 16px 0; }
+
+        .tx-item {
+            background: #0f0f1a;
+            border: 1px solid #2a2a40;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 8px;
+            font-family: monospace;
+            font-size: 0.8rem;
+        }
+
+        .tx-item .tx-from { color: #ff8866; }
+        .tx-item .tx-to { color: #88ffcc; }
+        .tx-item .tx-amount { color: #ffdd44; font-weight: bold; margin-top: 4px; }
+        .tx-item .tx-reward { color: #ffaa00; font-style: italic; }
+
+        /* WALLETS SAUVEGARDES */
+        .wallet-item {
+            background: #0f0f1a;
+            border: 1px solid #2a2a40;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .wallet-item-info { flex: 1; min-width: 0; }
+        .wallet-item-name { color: #00d4ff; font-weight: bold; font-size: 0.9rem; margin-bottom: 2px; }
+        .wallet-item-key { font-family: monospace; font-size: 0.75rem; color: #666; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .wallet-item-balance { color: #ffdd44; font-weight: bold; font-size: 0.9rem; white-space: nowrap; }
+
+        .wallet-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+        /* HISTORIQUE */
+        .history-item {
+            background: #0f0f1a;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: monospace;
+            font-size: 0.82rem;
+        }
+
+        .history-item.incoming { border-left: 4px solid #00cc88; }
+        .history-item.outgoing { border-left: 4px solid #ff4466; }
+
+        .history-dir { font-weight: bold; font-size: 0.75rem; width: 60px; }
+        .incoming .history-dir { color: #00cc88; }
+        .outgoing .history-dir { color: #ff4466; }
+
+        .history-amount { font-weight: bold; color: #ffdd44; margin-left: auto; white-space: nowrap; }
+        .history-addr { color: #666; font-size: 0.75rem; margin-top: 2px; }
+        .history-block { color: #444; font-size: 0.72rem; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div>
+        <h1>&#9679; YassineCoin</h1>
+    </div>
+</header>
+
+<nav>
+    <button class="active" onclick="showSection('blockchain', this)">&#128279; Blockchain</button>
+    <button onclick="showSection('wallet', this)">&#128179; Wallet</button>
+    <button onclick="showSection('transaction', this)">&#8594; Transaction</button>
+    <button onclick="showSection('mine', this)">&#9889; Miner</button>
+    <button onclick="showSection('history', this)">&#128203; Historique</button>
+</nav>
+
+<main>
+
+    <!-- SECTION BLOCKCHAIN -->
+    <div id="section-blockchain" class="section active">
+        <h2>ETAT DE LA BLOCKCHAIN</h2>
+        <div class="chain-status" id="chain-status"><span>Chargement...</span></div>
+        <div id="blocks-container"></div>
+        <button class="btn" onclick="loadChain()">&#8635; Rafraichir</button>
+    </div>
+
+    <!-- SECTION WALLET -->
+    <div id="section-wallet" class="section">
+        <h2>MES PORTEFEUILLES</h2>
+        <div class="card">
+            <p class="info">Vos wallets sont sauvegardes dans le navigateur (localStorage).</p>
+            <div style="display:flex;gap:10px;align-items:center;margin-bottom:14px">
+                <input id="wallet-name" type="text" placeholder="Nom du wallet (ex: Yassine)" style="margin-bottom:0;flex:1">
+                <button class="btn success" onclick="createWallet()">&#43; Nouveau Wallet</button>
+            </div>
+            <div id="saved-wallets"></div>
+        </div>
+
+        <h2 style="margin-top:24px">VERIFIER UN SOLDE</h2>
+        <div class="card">
+            <label>Adresse publique</label>
+            <input id="balance-address" type="text" placeholder="04abc123...">
+            <button class="btn" onclick="checkBalance()">Verifier le solde</button>
+            <div id="balance-result" class="result-box" style="display:none"></div>
+        </div>
+    </div>
+
+    <!-- SECTION TRANSACTION -->
+    <div id="section-transaction" class="section">
+        <h2>NOUVELLE TRANSACTION</h2>
+        <div class="card">
+            <label>Wallet expediteur</label>
+            <select id="tx-wallet-select" onchange="fillFromWallet()" style="width:100%;padding:10px 14px;background:#0f0f1a;border:1px solid #333;border-radius:6px;color:#e0e0e0;font-size:0.9rem;margin-bottom:14px">
+                <option value="">-- Selectionner un wallet sauvegarde --</option>
+            </select>
+            <label>Adresse expediteur (cle publique)</label>
+            <input id="tx-from" type="text" placeholder="04abc123...">
+            <label>Cle privee de l'expediteur</label>
+            <input id="tx-privkey" type="text" placeholder="a1b2c3...">
+            <label>Adresse destinataire (cle publique)</label>
+            <input id="tx-to" type="text" placeholder="04def456...">
+            <label>Montant</label>
+            <input id="tx-amount" type="number" placeholder="10">
+            <button class="btn" onclick="sendTransaction()">Envoyer la transaction</button>
+            <div id="tx-result" class="result-box" style="display:none"></div>
+        </div>
+
+        <h2 style="margin-top:24px">TRANSACTIONS EN ATTENTE</h2>
+        <p class="info">&#9888; Les transactions doivent etre minées pour être confirmées dans la blockchain.</p>
+        <div id="pending-container">
+            <div class="card"><span class="info">Aucune transaction en attente.</span></div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap">
+            <button class="btn" onclick="loadPending()">&#8635; Rafraichir</button>
+            <button class="btn danger" onclick="quickMine()">&#9889; Miner pour confirmer</button>
+        </div>
+        <div id="quick-mine-result" class="result-box" style="display:none"></div>
+    </div>
+
+    <!-- SECTION MINE -->
+    <div id="section-mine" class="section">
+        <h2>MINER UN BLOC</h2>
+        <div class="card">
+            <p class="info">Minez toutes les transactions en attente et recevez la recompense de <strong>50 coins</strong>.</p>
+            <label>Wallet mineur</label>
+            <select id="mine-wallet-select" onchange="fillMinerAddress()" style="width:100%;padding:10px 14px;background:#0f0f1a;border:1px solid #333;border-radius:6px;color:#e0e0e0;font-size:0.9rem;margin-bottom:14px">
+                <option value="">-- Selectionner un wallet sauvegarde --</option>
+            </select>
+            <label>Adresse du mineur (recevra la recompense)</label>
+            <input id="miner-address" type="text" placeholder="04abc123...">
+            <button class="btn danger" onclick="mineBlock()">&#9889; Miner</button>
+            <div id="mine-result" class="result-box" style="display:none"></div>
+        </div>
+    </div>
+
+    <!-- SECTION HISTORIQUE -->
+    <div id="section-history" class="section">
+        <h2>HISTORIQUE DES TRANSACTIONS</h2>
+        <div class="card">
+            <label>Wallet</label>
+            <select id="history-wallet-select" onchange="fillHistoryAddress()" style="width:100%;padding:10px 14px;background:#0f0f1a;border:1px solid #333;border-radius:6px;color:#e0e0e0;font-size:0.9rem;margin-bottom:14px">
+                <option value="">-- Selectionner un wallet sauvegarde --</option>
+            </select>
+            <label>Ou entrez une adresse manuellement</label>
+            <input id="history-address" type="text" placeholder="04abc123...">
+            <button class="btn" onclick="loadHistory()">Voir l'historique</button>
+        </div>
+        <div id="history-container"></div>
+    </div>
+
+</main>
+
+<!-- MODAL DETAILS BLOC -->
+<div class="modal-overlay" id="block-modal" onclick="closeModal(event)">
+    <div class="modal">
+        <div class="modal-title">
+            <span id="modal-title-text">Details du bloc</span>
+            <button class="modal-close" onclick="document.getElementById('block-modal').classList.remove('open')">&times;</button>
+        </div>
+        <div id="modal-content"></div>
+    </div>
+</div>
+
+<script>
+const API = '';
+
+// ============ WALLETS LOCALSTORAGE ============
+
+function getSavedWallets() {
+    return JSON.parse(localStorage.getItem('yc_wallets') || '[]');
+}
+
+function saveWallets(wallets) {
+    localStorage.setItem('yc_wallets', JSON.stringify(wallets));
+}
+
+function renderSavedWallets() {
+    const wallets = getSavedWallets();
+    const container = document.getElementById('saved-wallets');
+
+    if (wallets.length === 0) {
+        container.innerHTML = '<p class="info">Aucun wallet sauvegarde.</p>';
+    } else {
+        container.innerHTML = wallets.map((w, i) => `
+            <div class="wallet-item">
+                <div class="wallet-item-info">
+                    <div class="wallet-item-name">${w.name}</div>
+                    <div class="wallet-item-key">${w.publicKey}</div>
+                </div>
+                <div class="wallet-item-balance" id="bal-${i}">...</div>
+                <div class="wallet-actions">
+                    <button class="btn small" onclick="copyToClip('${w.publicKey}')">Copier adresse</button>
+                    <button class="btn small" onclick="useWallet(${i})">Utiliser</button>
+                    <button class="btn ghost" onclick="deleteWallet(${i})">Suppr</button>
+                </div>
+            </div>
+        `).join('');
+        wallets.forEach((w, i) => refreshBalance(w.publicKey, `bal-${i}`));
+    }
+
+    refreshWalletSelects();
+}
+
+async function refreshBalance(address, elementId) {
+    const res = await fetch(API + '/api/balance/' + address);
+    const data = await res.json();
+    const el = document.getElementById(elementId);
+    if (el) el.textContent = data.balance + ' coins';
+}
+
+function refreshWalletSelects() {
+    const wallets = getSavedWallets();
+    const options = ['<option value="">-- Selectionner un wallet --</option>',
+        ...wallets.map((w, i) => `<option value="${i}">${w.name} (${w.publicKey.substring(0,16)}...)</option>`)
+    ].join('');
+
+    ['tx-wallet-select', 'mine-wallet-select', 'history-wallet-select'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = options;
+    });
+}
+
+function fillFromWallet() {
+    const idx = document.getElementById('tx-wallet-select').value;
+    if (idx === '') return;
+    const w = getSavedWallets()[idx];
+    document.getElementById('tx-from').value = w.publicKey;
+    document.getElementById('tx-privkey').value = w.privateKey;
+}
+
+function fillMinerAddress() {
+    const idx = document.getElementById('mine-wallet-select').value;
+    if (idx === '') return;
+    const w = getSavedWallets()[idx];
+    document.getElementById('miner-address').value = w.publicKey;
+}
+
+function fillHistoryAddress() {
+    const idx = document.getElementById('history-wallet-select').value;
+    if (idx === '') return;
+    const w = getSavedWallets()[idx];
+    document.getElementById('history-address').value = w.publicKey;
+}
+
+function useWallet(i) {
+    const w = getSavedWallets()[i];
+    document.getElementById('balance-address').value = w.publicKey;
+    checkBalance();
+}
+
+function deleteWallet(i) {
+    if (!confirm('Supprimer ce wallet ? La cle privee sera perdue.')) return;
+    const wallets = getSavedWallets();
+    wallets.splice(i, 1);
+    saveWallets(wallets);
+    renderSavedWallets();
+}
+
+function copyToClip(text) {
+    navigator.clipboard.writeText(text).then(() => alert('Adresse copiee !'));
+}
+
+async function createWallet() {
+    const name = document.getElementById('wallet-name').value.trim() || 'Wallet ' + (getSavedWallets().length + 1);
+    const res = await fetch(API + '/api/wallet', { method: 'POST' });
+    const data = await res.json();
+
+    const wallets = getSavedWallets();
+    wallets.push({ name, publicKey: data.publicKey, privateKey: data.privateKey });
+    saveWallets(wallets);
+
+    document.getElementById('wallet-name').value = '';
+    renderSavedWallets();
+}
+
+// ============ NAVIGATION ============
+
+function showSection(name, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById('section-' + name).classList.add('active');
+    if (btn) btn.classList.add('active');
+    if (name === 'blockchain') loadChain();
+    if (name === 'transaction') { loadPending(); refreshWalletSelects(); }
+    if (name === 'mine') refreshWalletSelects();
+    if (name === 'wallet') renderSavedWallets();
+    if (name === 'history') refreshWalletSelects();
+}
+
+// ============ BLOCKCHAIN ============
+
+function shortHash(h) {
+    if (!h) return '-';
+    return h.substring(0, 16) + '...' + h.substring(h.length - 8);
+}
+
+async function loadChain() {
+    const res = await fetch(API + '/api/chain');
+    const data = await res.json();
+
+    document.getElementById('chain-status').innerHTML = `
+        <span>Blocs: <strong style="color:#00d4ff">${data.length}</strong></span>
+        <span style="margin:0 8px;color:#444">|</span>
+        <span class="valid-badge ${data.isValid ? 'ok' : 'fail'}">${data.isValid ? '&#10003; Valide' : '&#10007; Invalide'}</span>
+    `;
+
+    const container = document.getElementById('blocks-container');
+    container.innerHTML = '';
+
+    [...data.chain].reverse().forEach((block, i) => {
+        const idx = data.chain.length - 1 - i;
+        const isGenesis = idx === 0;
+        const div = document.createElement('div');
+        div.className = 'block-card' + (isGenesis ? ' genesis' : '');
+        div.innerHTML = `
+            <div class="block-header">
+                <span class="block-index">${isGenesis ? 'GENESIS' : 'BLOC #' + idx}</span>
+                <span class="block-nonce">nonce: ${block.nonce}</span>
+            </div>
+            <div class="hash-line"><span>hash:</span> ${shortHash(block.hash)}</div>
+            <div class="hash-line"><span>prev:</span> ${shortHash(block.previousHash)}</div>
+            <div class="merkle-line">&#127794; merkle root: ${shortHash(block.merkleRoot)}</div>
+            <div>
+                <span class="tx-count">${block.transactions.length} transaction(s)</span>
+                <span style="margin-left:12px;color:#666;font-size:0.8rem">${new Date(block.timestamp).toLocaleString('fr-FR')}</span>
+            </div>
+            <div class="click-hint">&#128269; Cliquer pour voir les transactions</div>
+        `;
+        div.onclick = () => openBlockModal(block, idx);
+        container.appendChild(div);
+    });
+}
+
+// ============ MODAL BLOC ============
+
+function openBlockModal(block, idx) {
+    const isGenesis = idx === 0;
+    document.getElementById('modal-title-text').textContent = isGenesis ? 'BLOC GENESIS' : 'BLOC #' + idx;
+
+    let html = `
+        <div class="modal-hash"><span>hash:</span> ${block.hash}</div>
+        <div class="modal-hash"><span>prev:</span> ${block.previousHash}</div>
+        <div class="modal-merkle"><span style="color:#aa88ff88">merkle:</span> ${block.merkleRoot}</div>
+        <div class="modal-hash"><span>nonce:</span> ${block.nonce}</div>
+        <div class="modal-hash"><span>date:</span> ${new Date(block.timestamp).toLocaleString('fr-FR')}</div>
+        <hr class="modal-divider">
+        <div style="color:#888;font-size:0.85rem;margin-bottom:10px">${block.transactions.length} transaction(s) dans ce bloc</div>
+    `;
+
+    if (block.transactions.length === 0) {
+        html += '<div class="tx-item"><span style="color:#444">Aucune transaction (bloc genesis)</span></div>';
+    } else {
+        block.transactions.forEach((tx, i) => {
+            const isReward = tx.fromAddress === null;
+            html += `
+                <div class="tx-item">
+                    <div class="${isReward ? 'tx-reward' : ''}">
+                        ${isReward
+                            ? '&#127881; RECOMPENSE DE MINAGE'
+                            : `<span class="tx-from">DE: ${tx.fromAddress.substring(0,30)}...</span>`
+                        }
+                    </div>
+                    ${!isReward ? `<div class="tx-to">A:  ${tx.toAddress.substring(0,30)}...</div>` : `<div class="tx-to">A:  ${tx.toAddress.substring(0,30)}...</div>`}
+                    <div class="tx-amount">${tx.amount} coins</div>
+                </div>
+            `;
+        });
+    }
+
+    document.getElementById('modal-content').innerHTML = html;
+    document.getElementById('block-modal').classList.add('open');
+}
+
+function closeModal(event) {
+    if (event.target === document.getElementById('block-modal')) {
+        document.getElementById('block-modal').classList.remove('open');
+    }
+}
+
+// ============ BALANCE ============
+
+async function checkBalance() {
+    const address = document.getElementById('balance-address').value.trim();
+    if (!address) return alert('Entrez une adresse');
+    const res = await fetch(API + '/api/balance/' + address);
+    const data = await res.json();
+    const box = document.getElementById('balance-result');
+    box.style.display = 'block';
+    box.style.color = '#88ffcc';
+    box.textContent = `Adresse: ${data.address.substring(0,30)}...\nSolde: ${data.balance} coins`;
+}
+
+// ============ TRANSACTION ============
+
+async function sendTransaction() {
+    const from = document.getElementById('tx-from').value.trim();
+    const privKey = document.getElementById('tx-privkey').value.trim();
+    const to = document.getElementById('tx-to').value.trim();
+    const amount = document.getElementById('tx-amount').value;
+
+    if (!from || !privKey || !to || !amount) return alert('Remplissez tous les champs');
+
+    const res = await fetch(API + '/api/transaction', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fromAddress: from, toAddress: to, amount: Number(amount), privateKey: privKey })
+    });
+    const data = await res.json();
+    const box = document.getElementById('tx-result');
+    box.style.display = 'block';
+    if (data.error) {
+        box.style.color = '#ff4466';
+        box.textContent = 'ERREUR: ' + data.error;
+    } else {
+        box.style.color = '#88ffcc';
+        box.textContent = data.message;
+        loadPending();
+    }
+}
+
+async function loadPending() {
+    const res = await fetch(API + '/api/pending');
+    const data = await res.json();
+    const container = document.getElementById('pending-container');
+    if (data.pending.length === 0) {
+        container.innerHTML = '<div class="card"><span class="info">Aucune transaction en attente.</span></div>';
+        return;
+    }
+    container.innerHTML = data.pending.map(tx => `
+        <div class="pending-tx">
+            <div>De: ${tx.fromAddress ? tx.fromAddress.substring(0, 24) + '...' : 'RECOMPENSE MINAGE'}</div>
+            <div>A:  ${tx.toAddress.substring(0, 24)}...</div>
+            <div style="color:#ffaa00;margin-top:4px">${tx.amount} coins</div>
+        </div>
+    `).join('');
+}
+
+// ============ MINE ============
+
+async function doMine(address, resultBoxId) {
+    const box = document.getElementById(resultBoxId);
+    box.style.display = 'block';
+    box.style.color = '#ffaa00';
+    box.textContent = 'Minage en cours... (Proof of Work)';
+
+    const res = await fetch(API + '/api/mine', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ minerAddress: address })
+    });
+    const data = await res.json();
+
+    if (data.error) {
+        box.style.color = '#ff4466';
+        box.textContent = 'ERREUR: ' + data.error;
+    } else {
+        box.style.color = '#88ffcc';
+        box.textContent = `${data.message}\n\nHash: ${data.block.hash}\nMerkle Root: ${data.block.merkleRoot}\nNonce: ${data.block.nonce}\nTransactions: ${data.block.transactions}\n\nNouveau solde: ${data.newBalance} coins`;
+        renderSavedWallets();
+        loadPending();
+    }
+}
+
+async function mineBlock() {
+    const address = document.getElementById('miner-address').value.trim();
+    if (!address) return alert('Entrez votre adresse publique');
+    await doMine(address, 'mine-result');
+}
+
+async function quickMine() {
+    // Utilise le wallet de l'expediteur si disponible, sinon demande
+    const address = document.getElementById('tx-from').value.trim();
+    if (!address) return alert('Selectionnez un wallet expediteur d\'abord pour recevoir la recompense de minage');
+    await doMine(address, 'quick-mine-result');
+}
+
+// ============ HISTORIQUE ============
+
+async function loadHistory() {
+    const address = document.getElementById('history-address').value.trim();
+    if (!address) return alert('Entrez une adresse');
+
+    const res = await fetch(API + '/api/chain');
+    const data = await res.json();
+
+    const container = document.getElementById('history-container');
+    const history = [];
+
+    data.chain.forEach((block, blockIdx) => {
+        block.transactions.forEach(tx => {
+            if (tx.fromAddress === address || tx.toAddress === address) {
+                history.push({ tx, blockIdx, blockHash: block.hash });
+            }
+        });
+    });
+
+    if (history.length === 0) {
+        container.innerHTML = '<div class="card"><span class="info">Aucune transaction trouvee pour cette adresse.</span></div>';
+        return;
+    }
+
+    const balance = data.chain.reduce((bal, block) => {
+        block.transactions.forEach(tx => {
+            if (tx.toAddress === address) bal += tx.amount;
+            if (tx.fromAddress === address) bal -= tx.amount;
+        });
+        return bal;
+    }, 0);
+
+    container.innerHTML = `
+        <div class="chain-status" style="margin-bottom:16px">
+            <span>${history.length} transaction(s)</span>
+            <span style="margin:0 8px;color:#444">|</span>
+            <span style="color:#ffdd44;font-weight:bold">Solde actuel: ${balance} coins</span>
+        </div>
+        ${[...history].reverse().map(({ tx, blockIdx, blockHash }) => {
+            const incoming = tx.toAddress === address;
+            const isReward = tx.fromAddress === null;
+            return `
+                <div class="history-item ${incoming ? 'incoming' : 'outgoing'}">
+                    <div>
+                        <div class="history-dir">${incoming ? '+ RECU' : '- ENVOYE'}</div>
+                        <div class="history-block">Bloc #${blockIdx}</div>
+                    </div>
+                    <div style="flex:1;min-width:0">
+                        <div class="history-addr">
+                            ${isReward ? '&#127881; Recompense de minage' :
+                                incoming
+                                    ? 'De: ' + tx.fromAddress.substring(0,30) + '...'
+                                    : 'A: ' + tx.toAddress.substring(0,30) + '...'
+                            }
+                        </div>
+                    </div>
+                    <div class="history-amount">${incoming ? '+' : '-'}${tx.amount} coins</div>
+                </div>
+            `;
+        }).join('')}
+    `;
+}
+
+// ============ INIT ============
+renderSavedWallets();
+loadChain();
+</script>
+</body>
+</html>
